@@ -135,10 +135,10 @@ test('each destination has its own page with direct links, reload, and browser h
   await page.locator('#main-nav a[href="/members/"]').click();
   await expect(page).toHaveURL(base+'/members/');
   await expect(page.locator('main')).toHaveAttribute('data-page','members');
-  await expect(page.locator('#member-list .member-group')).toHaveCount(5);
+  await expect(page.locator('#member-list .member-group')).toHaveCount(4);
   await expect(page.locator('#research')).toHaveCount(0);
   await expect(page.locator('#main-nav a[aria-current="page"]')).toHaveText('Members');
-  await page.reload();await expect(page.locator('#member-list .member-group')).toHaveCount(5);
+  await page.reload();await expect(page.locator('#member-list .member-group')).toHaveCount(4);
   await page.locator('#main-nav a[href="/research/"]').click();
   await expect(page.locator('#research')).toBeVisible();await expect(page.locator('#member-list')).toHaveCount(0);
   await page.goBack();await expect(page.locator('main')).toHaveAttribute('data-page','members');
@@ -179,11 +179,12 @@ test('phone, tablet, and desktop layouts fit with working program filters and na
     if(width<901){await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('#main-nav').getByRole('link',{name:'Members',exact:true}).click();await expect(page.locator('#main-nav')).not.toBeVisible();}
     else await page.locator('#main-nav').getByRole('link',{name:'Members',exact:true}).click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
-    await page.getByRole('button',{name:'B.S.–M.S.',exact:true}).click();
+    await expect(page.locator('[data-program="bsms"], [data-member-group="bsms"]')).toHaveCount(0);
+    await page.getByRole('button',{name:'M.S.',exact:true}).click();
     await expect(page.locator('#member-list .member-group')).toHaveCount(1);
-    await expect(page.locator('#member-list')).toContainText('Integrated B.S.–M.S.');
+    await expect(page.locator('#member-list')).toContainText('M.S. Students');
     await page.getByRole('button',{name:'All members',exact:true}).click();
-    await expect(page.locator('#member-list .member-group')).toHaveCount(5);
+    await expect(page.locator('#member-list .member-group')).toHaveCount(4);
   }
   await page.setViewportSize({width:390,height:844});await page.goto(base);
   await page.screenshot({path:'test-results/home-mobile.png',fullPage:true});
@@ -193,7 +194,8 @@ test('approved member publishes a photo, program, keywords, social icons and pub
   const state=await mockBackend(page);const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await login(page);await expect(page.getByLabel('Full name')).toBeVisible();
   await page.getByLabel('Full name').fill('Test Researcher');
-  await page.getByRole('combobox',{name:'Position / program',exact:true}).selectOption('bsms');
+  await expect(page.getByRole('combobox',{name:'Position / program',exact:true}).locator('option[value="bsms"]')).toHaveCount(0);
+  await page.getByRole('combobox',{name:'Position / program',exact:true}).selectOption('ms');
   await page.getByRole('button',{name:'Machine Learning',exact:true}).click();
   await page.getByLabel('Custom research interest').fill('Graph Mining');await page.getByRole('button',{name:'Add',exact:true}).click();
   await page.getByLabel('LinkedIn URL').fill('https://www.linkedin.com/in/test-researcher');
@@ -205,7 +207,7 @@ test('approved member publishes a photo, program, keywords, social icons and pub
   await page.getByLabel('Publish my profile on the lab website').check();
   await page.getByRole('button',{name:'Save profile',exact:true}).click();
   await expect(page.getByRole('status').filter({hasText:'Your profile is now published.'})).toBeVisible();
-  expect(state.uploads).toBe(1);expect(state.profile.program).toBe('bsms');expect(state.profile.interests).toEqual(['Machine Learning','Graph Mining']);
+  expect(state.uploads).toBe(1);expect(state.profile.program).toBe('ms');expect(state.profile.interests).toEqual(['Machine Learning','Graph Mining']);
   await page.getByRole('button',{name:'Close member area'}).click();
   await page.locator('#main-nav').getByRole('link',{name:'Members',exact:true}).click();
   const card=page.locator('#member-list .member-card').filter({hasText:'Test Researcher'});
@@ -247,7 +249,7 @@ for(const category of [
   await page.getByRole('button',{name:'M.S.',exact:true}).click();
   await expect(page.locator('#member-list .member-card')).toHaveCount(0);
   await page.goto(connected+'/apply/');
-  await expect(page.locator('.apply-programs h3')).toHaveCount(3);
+  await expect(page.locator('.apply-programs h3')).toHaveText(['Master’s research','Undergraduate research']);
   await expect(page.locator('.apply-programs')).not.toContainText(category.filter);
 });
 
