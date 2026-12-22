@@ -16,8 +16,7 @@ export const lab = {
 export const publications = publicationArchive;
 // { id, title, date: 'YYYY-MM-DD', category, summary, image, sourceId, sourceImage }
 export const news = newsArchive;
-export const faculty = importedPeople.filter(person => person.program === 'faculty');
-export const alumni = importedPeople.filter(person => person.program === 'alumni');
+export const professor = importedPeople.find(person => person.program === 'faculty');
 
 export const studentPrograms = [
   { value: 'ms', label: 'M.S. Students', short: 'M.S.', description: 'Graduate research, deeper questions.' },

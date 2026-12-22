@@ -45,12 +45,12 @@
 }
 #main[data-page="publications"] .masthead-photo { object-position: center 58%; }
 #main[data-page="news"] .masthead-photo { object-position: center 22%; transform: scale(1.08); }
-#main[data-page="members"] .page-masthead { background: #041329; }
-#main[data-page="members"] .masthead-photo {
+#main[data-page="professor"] .page-masthead { background: #041329; }
+#main[data-page="professor"] .masthead-photo {
   left: auto; right: 0; width: 58%; object-position: center 42%;
   mask-image: linear-gradient(90deg, transparent, #000 28%);
 }
-#main[data-page="members"] .page-masthead::before { background: linear-gradient(90deg, #041329, #0413298c 45%, #04132900 78%); }
+#main[data-page="professor"] .page-masthead::before { background: linear-gradient(90deg, #041329, #0413298c 45%, #04132900 78%); }
 
 /* Familiar social marks, without surrounding boxes. */
 .social-links { gap: 8px; }
@@ -84,24 +84,26 @@
 .archive-source-note a { color: #72588f; text-decoration: underline; text-underline-offset: 3px; }
 .archive-source-note .icon { width: 12px; height: 12px; vertical-align: middle; }
 
-/* Every directory category uses the same portrait and card proportions. */
-.member-affiliation { color: var(--muted); font-size: 12px; line-height: 1.8; margin-top: 12px; }
-.member-profile-link { margin-top: 24px; font-size: 11px; }
-.member-profile-link .icon { width: 14px; height: 14px; }
-#member-list .member-grid { grid-template-columns: repeat(4, minmax(0, 260px)); gap: 20px; }
-#member-list .member-card { display: flex; flex-direction: column; }
-#member-list .member-photo { aspect-ratio: 1; flex-shrink: 0; }
-#member-list .member-details { padding: 18px; min-height: 256px; display: flex; flex-direction: column; flex: 1; }
-#member-list .member-details .small-label { font-size: 9px; }
-#member-list .member-details h3 { font-size: 20px; line-height: 1.4; margin: 6px 0 12px; }
-#member-list .member-affiliation { font-size: 11px; margin: 0 0 12px; }
-#member-list .interest-tags { gap: 6px; }
-#member-list .interest-tags span { font-size: 9px; padding: 4px 6px; }
-#member-list .interest-tags:empty { display: none; }
-#member-list .member-email { font-size: 11px; gap: 8px; }
-#member-list .social-links { margin-top: 12px; }
-#member-list .member-profile-link { margin-top: auto; padding-top: 16px; }
-.placeholder-photo img { object-fit: contain; }
+/* A single faculty portrait with the lab's research interests. */
+#professor {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 80px);
+  max-width: 880px;
+  padding-block: clamp(54px, 6vw, 88px);
+}
+.professor-portrait {
+  width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; padding-top: 10px;
+  border-radius: 14px; box-shadow: 0 10px 36px #24204512;
+}
+.professor-details h2 { font-size: clamp(34px, 3.6vw, 46px); line-height: 1.25; }
+.professor-details p { color: #595970; font-size: 15px; margin-top: 10px; }
+.professor-details h3 { margin: 26px 0 12px; font-size: 16px; }
+.professor-interests { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin: 0; }
+.professor-interests li { background: var(--soft-spectrum); color: #524878; font-size: 13px; padding: 5px 12px; border-radius: 6px; }
+.professor-details .text-link { margin-top: 22px; color: var(--teal); }
+.professor-details .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* The journal follows the lab's history, from its first entry onward. */
 .news-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-block: 20px; margin-bottom: 42px; border-block: 1px solid var(--line); }
@@ -130,12 +132,8 @@
 .news-photo-modal { max-width: min(1000px, calc(100vw - 32px)); }
 .news-photo-modal > img { max-height: 75dvh; object-fit: contain; }
 
-@media (max-width: 1100px) {
-  #member-list .member-grid { grid-template-columns: repeat(3, minmax(0, 260px)); }
-}
 @media (max-width: 900px) {
   .publication-row { grid-template-columns: 90px minmax(0, 1fr) 62px; gap: 22px; }
-  #member-list .member-grid { grid-template-columns: repeat(2, minmax(0, 260px)); }
   .hero-grid { min-height: 540px; padding-block: 65px; }
   .hero-copy { max-width: 630px; }
   .news-year-group { grid-template-columns: 1fr; gap: 24px; }
@@ -144,6 +142,11 @@
   .news-image-button img { height: 235px; }
 }
 @media (max-width: 650px) {
+  #professor { grid-template-columns: 1fr; gap: 26px; justify-items: center; text-align: center; padding-block: 42px; }
+  .professor-portrait { width: min(60%, 200px); }
+  .professor-details p { max-width: 320px; margin-inline: auto; text-wrap: balance; font-size: 14px; }
+  .professor-interests { justify-content: center; gap: 6px; }
+  .professor-interests li { padding: 5px 9px; font-size: 12px; }
   .publication-categories { gap: 7px; margin-bottom: 22px; }
   .publication-categories button { padding: 10px 12px; gap: 8px; }
   .publication-toolbar { align-items: center; gap: 12px; }
@@ -156,11 +159,6 @@
   .publication-row h3 { font-size: 18px; }
   .publication-row .publication-authors { font-size: 12px; }
   .paper-links { flex-direction: row; flex-wrap: wrap; gap: 22px; padding-top: 0; }
-  #member-list .member-grid { grid-template-columns: 1fr; gap: 14px; }
-  #member-list .member-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 16px; padding: 16px; min-height: 270px; }
-  #member-list .member-photo { border-radius: 6px; }
-  #member-list .member-details { padding: 0; min-height: 0; height: 100%; }
-  #member-list .member-details h3 { font-size: 18px; }
   .page-masthead.has-photo { padding-bottom: 60px; }
   .page-masthead.campus-masthead { padding-bottom: 78px; }
   .campus-masthead .breadcrumbs { margin-bottom: 50px; }
@@ -168,8 +166,8 @@
   .campus-masthead.has-photo::before { background: linear-gradient(90deg, #162138d6, #162e4373), linear-gradient(0deg, #10233699, transparent 75%); }
   #main[data-page="publications"] .masthead-photo { object-position: 65% center; }
   #main[data-page="news"] .masthead-photo { object-position: 35% center; }
-  #main[data-page="members"] .masthead-photo { width: 100%; right: -30%; object-position: center 42%; }
-  #main[data-page="members"] .page-masthead::before { background: linear-gradient(90deg, #041329f2, #04132987 58%, #0413291a); }
+  #main[data-page="professor"] .masthead-photo { width: 100%; right: -30%; object-position: center 42%; }
+  #main[data-page="professor"] .page-masthead::before { background: linear-gradient(90deg, #041329f2, #04132987 58%, #0413291a); }
   .hero-grid { min-height: 485px; padding-block: 62px 48px; }
   .hero-copy { padding: 0; }
   .hero h1 { font-size: clamp(45px, 12.7vw, 68px); }

@@ -11,11 +11,11 @@ export function navigate(path) {
 
 export function initializeRouter({ afterRender, renderAdmin }) {
   const main = document.querySelector('#main');
-  const sections = Object.fromEntries(['home','research','publications','news','members','apply'].map(key => [key, main.querySelector(`#${key}`).outerHTML]));
+  const sections = Object.fromEntries(['home','research','publications','news','professor','apply'].map(key => [key, main.querySelector(`#${key}`).outerHTML]));
   const intro = main.querySelector('.intro-strip').outerHTML;
-  const home = `${sections.home}${intro}<section class="section container home-directory"><div class="section-heading"><div><p class="eyebrow">DISCOVER DMKD</p><h2>A world of connected ideas.</h2></div><p class="section-description">Get to know our research and the people behind it.</p></div><div class="directory-grid">${[
+  const home = `${sections.home}${intro}<section class="section container home-directory"><div class="section-heading"><div><p class="eyebrow">DISCOVER DMKD</p><h2>A world of connected ideas.</h2></div><p class="section-description">Explore the lab’s research and publications.</p></div><div class="directory-grid">${[
     ['research','network','Explore our research','From data mining to knowledge discovery.'],
-    ['members','user','Meet our people','Different paths. A shared curiosity.'],
+    ['professor','user','Meet Professor Rew','Department of Data Science, Duksung Women’s University.'],
     ['publications','book','Read our publications','Our contributions to a growing field.'],
   ].map(([key,symbol,title,description],i)=>`<a class="directory-card" href="${routes[key].path}" data-route><span class="directory-icon">${icon(symbol)}</span><span class="small-label">0${i+1} / ${routes[key].label.toUpperCase()}</span><h3>${title}</h3><p>${description}</p><span class="text-link">Discover more ${icon('northeast')}</span></a>`).join('')}</div><div class="home-news-link"><div><p class="eyebrow">BEYOND THE RESEARCH</p><h3>Stay connected with the lab.</h3></div><a class="text-link" href="/news/" data-route>News ${icon('arrow')}</a><a class="text-link" href="/apply/" data-route>Apply / Contact ${icon('arrow')}</a></div></section>`;
 
@@ -30,12 +30,15 @@ export function initializeRouter({ afterRender, renderAdmin }) {
     });
   }
   renderRoute = (focus = false) => {
+    if (/^\/members(?:\/index\.html|\/)?$/.test(location.pathname)) {
+      history.replaceState({}, '', routes.professor.path + location.search + location.hash);
+    }
     const key = routeFromPath(location.pathname);
     const page = routes[key];
     if (!page) main.innerHTML='<section class="section container not-found"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>This page is still undiscovered.</h1><p>Choose a destination from the navigation or return to the lab home.</p><a href="/" class="button dark" data-route>Back to home</a></section>';
     else if (key === 'home') main.innerHTML=home;
     else {
-      main.innerHTML=`<section class="page-masthead${page.image?' has-photo':''}${key==='apply'?' campus-masthead':''}">${page.image?`<img class="masthead-photo" src="${page.image}" alt="" fetchpriority="high"/>`:''}<div class="container"><div class="breadcrumbs"><a href="/" data-route>Home</a><span>/</span><span>${page.label}</span></div><p class="eyebrow light">DMKD LAB / ${page.label.toUpperCase()}</p><h1>${page.title}</h1><p>${page.description}</p><span class="masthead-orbit" aria-hidden="true"></span></div></section>${key==='admin'?'<section class="section container" id="admin-content" aria-live="polite"></section>':sections[key]}`;
+      main.innerHTML=`<section class="page-masthead${page.image?' has-photo':''}${key==='apply'?' campus-masthead':''}">${page.image?`<img class="masthead-photo" src="${page.image}" alt="" fetchpriority="high"/>`:''}<div class="container"><div class="breadcrumbs"><a href="/" data-route>Home</a><span>/</span><span>${page.label}</span></div><p class="eyebrow light">DMKD LAB / ${page.label.toUpperCase()}</p><h1>${page.title}</h1>${page.description?`<p>${page.description}</p>`:''}<span class="masthead-orbit" aria-hidden="true"></span></div></section>${key==='admin'?'<section class="section container" id="admin-content" aria-live="polite"></section>':sections[key]}`;
     }
     normalizeLinks(document);
     document.title=`${page?.label || 'Page not found'} · DMKD Lab · Duksung Women’s University`;
@@ -64,7 +67,7 @@ export function initializeRouter({ afterRender, renderAdmin }) {
   });
   addEventListener('popstate',()=>renderRoute(true));
   // Preserve shared links to the previous one-page version.
-  const legacy=location.hash.slice(1);
+  const legacy=location.hash==='#members'?'professor':location.hash.slice(1);
   if(routes[legacy]&&location.pathname==='/')history.replaceState({},'',routes[legacy].path+location.search);
   else if(legacy==='contact'&&location.pathname==='/')history.replaceState({},'','/apply/'+location.search+'#contact');
   renderRoute(false);

@@ -7,7 +7,7 @@ import logo from '../logo.png';
 import githubIcon from '../free-icon-github-logo-25231.png';
 import linkedinIcon from '../free-icon-linkedin-3991775.png';
 import scholarIcon from '../icons8-google-학술-검색-50.png';
-import { lab, programs, studentPrograms, publications, news, faculty, alumni } from './content.js';
+import { lab, programs, studentPrograms, publications, news, professor } from './content.js';
 import { publicationRow } from './publications.js';
 import { icon } from './icons.js';
 import { initializeHero } from './hero.js';
@@ -20,8 +20,7 @@ import { renderAdminPage } from './admin.js';
 const mapQuery = encodeURIComponent('덕성여자대학교 차미리사관');
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
 const external = 'target="_blank" rel="noopener noreferrer"';
-let publicData = { profiles: [], photos: [] };
-let activeProgram = 'all';
+let publicData = { photos: [] };
 let loadFailed = false;
 
 document.querySelector('#app').innerHTML = `
@@ -30,7 +29,7 @@ document.querySelector('#app').innerHTML = `
       <a href="#home" class="brand" aria-label="DMKD Lab home"><img src="${logo}" alt="DMKD Lab" width="185" height="81"/><span>DUKSUNG WOMEN’S UNIVERSITY</span></a>
       <button class="menu-toggle icon-button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">${icon('menu')}</button>
       <nav id="main-nav" aria-label="Main navigation">
-        ${[['home','Home'],['research','Research'],['publications','Publications'],['news','News'],['members','Members'],['apply','Apply / Contact']].map(([id,label])=>`<a href="#${id}" ${id==='home'?'class="active" aria-current="location"':''}>${label}</a>`).join('')}
+        ${[['home','Home'],['research','Research'],['publications','Publications'],['news','News'],['professor','Professor'],['apply','Apply / Contact']].map(([id,label])=>`<a href="#${id}" ${id==='home'?'class="active" aria-current="location"':''}>${label}</a>`).join('')}
         <button class="member-access" data-member-open>${icon('user')}<span>Member login</span></button>
       </nav>
     </div>
@@ -46,7 +45,7 @@ document.querySelector('#app').innerHTML = `
           <p class="eyebrow light"><span class="status-dot"></span> DATA MINING & KNOWLEDGE DISCOVERY</p>
           <h1>From data.<br>To <span>discovery.</span></h1>
           <p class="hero-description">Finding meaningful connections.<br>Opening new possibilities through data.</p>
-          <div class="hero-actions"><a class="button primary" href="#research">Explore our research ${icon('arrow')}</a><a class="text-link light" href="#members">Meet the people ${icon('northeast')}</a></div>
+          <div class="hero-actions"><a class="button primary" href="#research">Explore our research ${icon('arrow')}</a><a class="text-link light" href="#professor">Meet Professor Rew ${icon('northeast')}</a></div>
         </div>
       </div>
       <div class="hero-bottom container"><div><span class="hero-location">DMKD LAB <span class="divider">/</span> SEOUL, SOUTH KOREA</span><span class="hero-slide-caption">01 / 02 · A world of possibility</span></div><div class="hero-controls" role="group" aria-label="Home background images"><button data-slide="0" aria-label="Show Earth at night background" aria-pressed="true"></button><button data-slide="1" aria-label="Show blue waves background" aria-pressed="false"></button><button data-slideshow-toggle aria-label="Pause background slideshow">${icon('pause')}</button></div></div>
@@ -79,11 +78,16 @@ document.querySelector('#app').innerHTML = `
       <div id="gallery-list" class="gallery-grid"></div>
     </section>
 
-    <section id="members" class="section section-tint"><div class="container">
-      <div class="section-heading"><div><p class="eyebrow">04 / OUR PEOPLE</p><h2>Different minds.<br>Shared curiosity.</h2></div><div><p class="section-description">Meet the people behind the questions.</p><button class="text-link" data-member-open>Already a member? Edit your profile ${icon('arrow')}</button></div></div>
-      <div class="filter-tabs" role="group" aria-label="Filter members by program"><button class="filter-tab active" data-program="all" aria-pressed="true">All members</button>${programs.map(p=>`<button class="filter-tab" data-program="${p.value}" aria-pressed="false">${p.short}</button>`).join('')}</div>
-      <div id="member-list" aria-live="polite"></div>
-    </div></section>
+    <section id="professor" class="section container" aria-labelledby="professor-name">
+      <img class="professor-portrait" src="${e(professor.photoUrl)}" alt="Portrait of ${e(professor.name)}" width="260" height="260" />
+      <div class="professor-details">
+        <h2 id="professor-name">${e(professor.name)}</h2>
+        <p>${e(professor.affiliation)}</p>
+        <h3>Research interests</h3>
+        <ul class="professor-interests">${professor.interests.map(topic=>`<li>${e(topic)}</li>`).join('')}</ul>
+        <a class="text-link" href="#publications">Lab publications ${icon('arrow')}</a>
+      </div>
+    </section>
 
     <section id="apply" class="section container">
       <div class="apply-banner"><div><p class="eyebrow light">05 / JOIN THE CONVERSATION</p><h2>Your curiosity<br>belongs here.</h2><p>Interested in exploring data and discovery with us?<br>Get to know the lab and start a conversation.</p><a href="#contact" class="button primary">Get in touch ${icon('arrow')}</a></div><div class="apply-programs">${studentPrograms.map((p,i)=>`<div><span>0${i+1}</span><h3>${p.value==='ms'?'Master’s research':'Undergraduate research'}</h3>${icon('northeast')}</div>`).join('')}<p>Contact the lab for current opportunities and requirements.</p></div></div>
@@ -137,15 +141,6 @@ export function memberCard(profile) {
   return `<article class="member-card"><div class="member-photo${profile.isPlaceholder?' placeholder-photo':''}">${photo?`<img src="${e(photo)}" alt="${profile.isPlaceholder?'Profile placeholder':`Portrait of ${e(name)}`}" loading="lazy"/>`:`<span class="avatar-initials">${e(name?.split(/\s+/).slice(0,2).map(s=>s[0]).join('') || 'DM')}</span>`}</div><div class="member-details"><p class="small-label">${e(profile.title || position?.profileLabel || position?.short || '')}</p><h3>${e(name)}</h3>${profile.affiliation?`<p class="member-affiliation">${e(profile.affiliation)}</p>`:''}<div class="interest-tags">${(profile.interests||[]).map(k=>`<span>${e(k)}</span>`).join('')}</div>${socials.length?`<div class="social-links">${socials.map(([label,url,img])=>`<a href="${e(safeUrl(url))}" ${external} aria-label="${e(name)} on ${label}"><img src="${img}" alt=""/></a>`).join('')}</div>`:''}${profile.public_email||profile.email?`<a class="member-email" href="mailto:${e(profile.public_email||profile.email)}">${icon('mail')}${e(profile.public_email||profile.email)}</a>`:''}${safeUrl(profile.profileUrl)?`<a class="text-link member-profile-link" href="${e(safeUrl(profile.profileUrl))}" ${external} aria-label="Research profile of ${e(name)}">Research profile ${icon('northeast')}</a>`:''}</div></article>`;
 }
 
-function renderPeople() {
-  if(!document.querySelector('#member-list'))return;
-  document.querySelector('#member-list').innerHTML = (loadFailed ? `<div class="load-error">Member updates could not be loaded. <button class="text-link" data-retry>Try again ${icon('arrow')}</button></div>` : '') + programs.filter(p=>activeProgram==='all'||p.value===activeProgram).map(p=>{
-    const people = [...(p.value==='faculty'?faculty:p.value==='alumni'?alumni:[]),...publicData.profiles.filter(m=>m.program===p.value)];
-    const emptyMessage = p.value==='faculty' ? 'Faculty profiles will appear here once added.' : p.value==='alumni' ? 'Alumni profiles will appear here once added.' : 'Profiles will appear here as members join.';
-    return `<div class="member-group" data-member-group="${p.value}"><div class="group-heading"><h3>${p.label} <span>${people.length.toString().padStart(2,'0')}</span></h3><p>${p.description}</p></div>${people.length?`<div class="member-grid">${people.map(memberCard).join('')}</div>`:`<div class="member-empty">${icon('user')}<span>${emptyMessage}</span></div>`}</div>`;
-  }).join('');
-}
-
 function renderGallery() {
   if(!document.querySelector('#gallery-list'))return;
   document.querySelector('#gallery-list').innerHTML = loadFailed ? '<div class="load-error">Lab photos could not be loaded. <button class="text-link" data-retry>Try again</button></div>' : publicData.photos.length ? publicData.photos.map(photo=>`<figure class="gallery-photo"><button class="photo-open" data-photo="${e(photo.id)}" aria-label="View photo: ${e(photo.caption)}"><img src="${e(assetUrl(photo.image_path))}" alt="${e(photo.caption)}" loading="lazy"/></button><figcaption>${e(photo.caption)}</figcaption></figure>`).join('') : `<div class="gallery-empty">${icon('image')}<div><h3>Every discovery has a story.</h3><p>Lab photos will appear here when members share their first moments.</p></div><button class="text-link" data-member-open>Member login ${icon('arrow')}</button></div>`;
@@ -154,7 +149,7 @@ function renderGallery() {
 export async function refreshPublicData() {
   try { publicData = await loadPublicData(); loadFailed = false; }
   catch { loadFailed = true; }
-  renderPeople(); renderGallery();
+  renderGallery();
 }
 
 document.querySelector('.menu-toggle').addEventListener('click', (event)=>{
@@ -172,8 +167,6 @@ document.addEventListener('click', (event)=>{
     openMemberArea();
   }
   if(event.target.closest('[data-retry]')) refreshPublicData();
-  const filter = event.target.closest('[data-program]');
-  if(filter){activeProgram=filter.dataset.program;document.querySelectorAll('[data-program]').forEach(b=>{b.classList.toggle('active',b===filter);b.setAttribute('aria-pressed',String(b===filter));});renderPeople();}
   const publicationFilter = event.target.closest('[data-publication-type]');
   if(publicationFilter){document.querySelectorAll('[data-publication-type]').forEach(button=>{button.classList.toggle('active',button===publicationFilter);button.setAttribute('aria-pressed',String(button===publicationFilter));});renderPublications();}
   if(event.target.closest('#main-nav a')) {document.querySelector('#main-nav').classList.remove('open');document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');document.querySelector('.menu-toggle').setAttribute('aria-label','Open navigation');}
@@ -191,7 +184,7 @@ document.addEventListener('click', (event)=>{
 });
 initializeRouter({
   afterRender(){
-    activeProgram='all';renderPublications();renderNews();renderPeople();renderGallery();
+    renderPublications();renderNews();renderGallery();
     initializeHero();
     document.querySelector('#publication-search')?.addEventListener('input',renderPublications);
     document.querySelector('#publication-year')?.addEventListener('change',renderPublications);

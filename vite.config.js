@@ -15,6 +15,9 @@ export default defineConfig({
         await mkdir(directory,{recursive:true});
         await writeFile(join(directory,'index.html'),html.replace('<title>DMKD Lab · Duksung Women\'s University</title>',`<title>${page.label} · DMKD Lab</title>`));
       }
+      // Old bookmarks still need an HTML entry before the router can replace the URL.
+      await mkdir(join(output,'members'),{recursive:true});
+      await writeFile(join(output,'members','index.html'),await readFile(join(output,'professor','index.html')));
       await writeFile(join(output,'404.html'),html);
     },
   }],

@@ -13,12 +13,9 @@ const check = ({ data, error }) => { if (error) throw error; return data; };
 export const assetUrl = (path) => path && supabase ? supabase.storage.from('lab-images').getPublicUrl(path).data.publicUrl : '';
 
 export async function loadPublicData() {
-  if (!supabase) return { profiles: [], photos: [] };
-  const [profiles, photos] = await Promise.all([
-    supabase.from('profiles').select('*').eq('published', true).order('full_name'),
-    supabase.from('gallery_photos').select('*').order('created_at', { ascending: false }),
-  ]);
-  return { profiles: check(profiles), photos: check(photos) };
+  if (!supabase) return { photos: [] };
+  const photos = await supabase.from('gallery_photos').select('*').order('created_at', { ascending: false });
+  return { photos: check(photos) };
 }
 
 export async function loadAccount(userId) {

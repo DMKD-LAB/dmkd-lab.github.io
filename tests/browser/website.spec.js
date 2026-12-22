@@ -71,7 +71,9 @@ test('public desktop page has six destinations and an honest unconfigured login'
   await expect(page.getByRole('heading',{name:'From data. To discovery.'})).toBeVisible();
   await expect(page.locator('#main-nav a')).toHaveCount(6);
   await expect(page.locator('.member-card')).toHaveCount(0);
-  await expect(page.locator('#member-list')).toHaveCount(0);
+  await expect(page.locator('#professor')).toHaveCount(0);
+  await expect(page.locator('a[href="/members/"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="/professor/"]')).toHaveCount(2);
   await page.screenshot({path:'test-results/home-desktop.png',fullPage:true});
   await page.locator('.member-access').click();
   await expect(page.getByRole('button',{name:'Member access coming soon'})).toBeDisabled();
@@ -132,24 +134,27 @@ test('news imports all dated stories and photos, with sorting and accessible enl
 
 test('each destination has its own page with direct links, reload, and browser history',async({page})=>{
   await page.goto(base);
-  await page.locator('#main-nav a[href="/members/"]').click();
-  await expect(page).toHaveURL(base+'/members/');
-  await expect(page.locator('main')).toHaveAttribute('data-page','members');
-  await expect(page.locator('#member-list .member-group')).toHaveCount(4);
+  await page.locator('.hero-actions a[href="/professor/"]').click();
+  await expect(page).toHaveURL(base+'/professor/');
+  await expect(page.locator('main')).toHaveAttribute('data-page','professor');
+  await expect(page.locator('#professor-name')).toHaveText('Jehyeok Rew');
   await expect(page.locator('#research')).toHaveCount(0);
-  await expect(page.locator('#main-nav a[aria-current="page"]')).toHaveText('Members');
-  await page.reload();await expect(page.locator('#member-list .member-group')).toHaveCount(4);
+  await expect(page.locator('#main-nav a[aria-current="page"]')).toHaveText('Professor');
+  await page.reload();await expect(page.locator('#professor-name')).toHaveText('Jehyeok Rew');
   await page.locator('#main-nav a[href="/research/"]').click();
-  await expect(page.locator('#research')).toBeVisible();await expect(page.locator('#member-list')).toHaveCount(0);
-  await page.goBack();await expect(page.locator('main')).toHaveAttribute('data-page','members');
+  await expect(page.locator('#research')).toBeVisible();await expect(page.locator('#professor')).toHaveCount(0);
+  await page.goBack();await expect(page.locator('main')).toHaveAttribute('data-page','professor');
   await page.goForward();await expect(page.locator('main')).toHaveAttribute('data-page','research');
   for(const route of ['publications','news','apply']){
     await page.goto(base+'/'+route+'/');await expect(page.locator('main')).toHaveAttribute('data-page',route);
     await expect(page.locator('h1')).toBeVisible();
   }
   await expect(page.locator('iframe[title*="Google Maps"]')).toHaveAttribute('src',/output=embed/);
-  await page.goto(base+'/#members');await expect(page).toHaveURL(base+'/members/');
-  await page.screenshot({path:'test-results/members-desktop.png',fullPage:true});
+  for(const oldLink of ['/#members','/members/','/members/index.html','/members']){
+    await page.goto(base+oldLink);
+    await expect(page).toHaveURL(base+'/professor/');
+    await expect(page.locator('#professor-name')).toHaveText('Jehyeok Rew');
+  }
   await page.goto(base+'/#contact');await expect(page).toHaveURL(base+'/apply/#contact');
   await expect(page.locator('#contact')).toBeVisible();
   await page.goto(base+'/unknown/');await expect(page.getByRole('heading',{name:'This page is still undiscovered.'})).toBeVisible();
@@ -158,7 +163,7 @@ test('each destination has its own page with direct links, reload, and browser h
 test('public pages load their own banners on desktop and mobile',async({page})=>{
   for(const width of [1440,390]){
     await page.setViewportSize({width,height:900});
-    for(const [route,image] of [['research','background_2'],['publications','background5'],['news','background5'],['members','background4'],['apply','background3']]){
+    for(const [route,image] of [['research','background_2'],['publications','background5'],['news','background5'],['professor','background4'],['apply','background3']]){
       await page.goto(`${base}/${route}/`);
       const banner=page.locator('.masthead-photo');
       await expect(banner).toHaveAttribute('src',`/images/hero/${image}.webp`);
@@ -171,26 +176,29 @@ test('public pages load their own banners on desktop and mobile',async({page})=>
   }
 });
 
-test('phone, tablet, and desktop layouts fit with working program filters and navigation',async({page})=>{
+test('phone, tablet, and desktop navigation opens the professor profile without a directory',async({page})=>{
   for(const width of [360,390,768,1024,1920]){
     await page.setViewportSize({width,height:900});await page.goto(base);
     await expect(page.locator('h1')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
-    if(width<901){await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('#main-nav').getByRole('link',{name:'Members',exact:true}).click();await expect(page.locator('#main-nav')).not.toBeVisible();}
-    else await page.locator('#main-nav').getByRole('link',{name:'Members',exact:true}).click();
+    if(width<901){await page.getByRole('button',{name:'Open navigation'}).click();await page.locator('#main-nav').getByRole('link',{name:'Professor',exact:true}).click();await expect(page.locator('#main-nav')).not.toBeVisible();}
+    else await page.locator('#main-nav').getByRole('link',{name:'Professor',exact:true}).click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
-    await expect(page.locator('[data-program="bsms"], [data-member-group="bsms"]')).toHaveCount(0);
-    await page.getByRole('button',{name:'M.S.',exact:true}).click();
-    await expect(page.locator('#member-list .member-group')).toHaveCount(1);
-    await expect(page.locator('#member-list')).toContainText('M.S. Students');
-    await page.getByRole('button',{name:'All members',exact:true}).click();
-    await expect(page.locator('#member-list .member-group')).toHaveCount(4);
+    await expect(page.locator('h1')).toHaveText('Professor');
+    await expect(page.locator('#professor-name')).toHaveText('Jehyeok Rew');
+    await expect(page.locator('#member-list, [data-program], .member-card')).toHaveCount(0);
+    const portrait=page.getByRole('img',{name:'Portrait of Jehyeok Rew'});
+    await expect(portrait).toBeVisible();
+    const {width:photoWidth,height:photoHeight}=await portrait.boundingBox();
+    expect(photoWidth).toBeLessThanOrEqual(260);
+    expect(Math.abs(photoWidth-photoHeight)).toBeLessThan(1);
+    if(width===390||width===1920)await page.screenshot({path:`test-results/professor-${width}.png`,fullPage:true});
   }
   await page.setViewportSize({width:390,height:844});await page.goto(base);
   await page.screenshot({path:'test-results/home-mobile.png',fullPage:true});
 });
 
-test('approved member publishes a photo, program, keywords, social icons and public email, then unpublishes',async({page})=>{
+test('approved member can save, preview and unpublish profile data without joining the Professor page',async({page})=>{
   const state=await mockBackend(page);const errors=[];page.on('pageerror',err=>errors.push(err.message));
   await login(page);await expect(page.getByLabel('Full name')).toBeVisible();
   await page.getByLabel('Full name').fill('Test Researcher');
@@ -204,50 +212,49 @@ test('approved member publishes a photo, program, keywords, social icons and pub
   await page.getByLabel('Public email (optional)').fill('public@example.com');
   await page.locator('input[name="avatar"]').setInputFiles({name:'portrait.png',mimeType:'image/png',buffer:png});
   await expect(page.locator('#profile-preview-card img[alt="Your selected profile photo"]')).toBeVisible();
-  await page.getByLabel('Publish my profile on the lab website').check();
+  await page.getByLabel('Allow public access to my profile data').check();
   await page.getByRole('button',{name:'Save profile',exact:true}).click();
-  await expect(page.getByRole('status').filter({hasText:'Your profile is now published.'})).toBeVisible();
+  await expect(page.getByRole('status').filter({hasText:'Profile saved with public access.'})).toBeVisible();
   expect(state.uploads).toBe(1);expect(state.profile.program).toBe('ms');expect(state.profile.interests).toEqual(['Machine Learning','Graph Mining']);
-  await page.getByRole('button',{name:'Close member area'}).click();
-  await page.locator('#main-nav').getByRole('link',{name:'Members',exact:true}).click();
-  const card=page.locator('#member-list .member-card').filter({hasText:'Test Researcher'});
+  const card=page.locator('#profile-preview-card .member-card').filter({hasText:'Test Researcher'});
   await expect(card).toHaveCount(1);await expect(card).toContainText('Test Researcher');
   await expect(card.locator('.social-links a')).toHaveCount(3);
   await expect(card.getByRole('link',{name:'public@example.com'})).toHaveAttribute('href','mailto:public@example.com');
   await expect(card).not.toContainText('tester@example.com');
   await card.screenshot({path:'test-results/member-icons.png'});
-  await page.locator('.member-access').click();await page.getByLabel('Publish my profile on the lab website').uncheck();
+  await page.getByRole('button',{name:'Close member area'}).click();
+  await page.locator('#main-nav').getByRole('link',{name:'Professor',exact:true}).click();
+  await expect(page.locator('main')).not.toContainText('Test Researcher');
+  await page.locator('.member-access').click();await page.getByLabel('Allow public access to my profile data').uncheck();
   await page.getByRole('button',{name:'Save profile',exact:true}).click();
-  await expect(page.locator('#toast')).toContainText('saved as a draft');
-  await page.getByRole('button',{name:'Close member area'}).click();await expect(card).toHaveCount(0);
+  await expect(page.locator('#toast')).toContainText('public access turned off');
+  expect(state.profile.published).toBe(false);
   expect(errors).toEqual([]);
 });
 
 for(const category of [
   {value:'faculty', name:'Test Professor', filter:'Faculty', label:'Professor'},
   {value:'alumni', name:'Test Alumnus', filter:'Alumni', label:'Alumni'},
-]) test(`${category.filter} profiles publish, persist and filter separately from student programs`,async({page})=>{
+]) test(`${category.filter} profiles persist without changing the public professor or application page`,async({page})=>{
   const state=await mockBackend(page);
   await login(page);
   const position=page.getByRole('combobox',{name:'Position / program',exact:true});
   await expect(position).toHaveValue('ms');
   await page.getByLabel('Full name').fill(category.name);
   await position.selectOption(category.value);
-  await page.getByLabel('Publish my profile on the lab website').check();
+  await page.getByLabel('Allow public access to my profile data').check();
   await page.getByRole('button',{name:'Save profile',exact:true}).click();
-  await expect(page.locator('#toast')).toContainText('Your profile is now published.');
+  await expect(page.locator('#toast')).toContainText('Profile saved with public access.');
   expect(state.profile.program).toBe(category.value);
   await page.getByRole('button',{name:'Close member area'}).click();
-  await page.locator('#main-nav').getByRole('link',{name:'Members',exact:true}).click();
+  await page.locator('#main-nav').getByRole('link',{name:'Professor',exact:true}).click();
   await page.reload();
-  const group=page.locator(`[data-member-group="${category.value}"]`);
-  const card=group.locator('.member-card').filter({hasText:category.name});
-  await expect(card).toContainText(category.name);
-  await expect(card.locator('.member-details .small-label')).toHaveText(category.label);
-  await page.getByRole('button',{name:category.filter,exact:true}).click();
-  await expect(page.locator('.member-group')).toHaveCount(1);
-  await page.getByRole('button',{name:'M.S.',exact:true}).click();
-  await expect(page.locator('#member-list .member-card')).toHaveCount(0);
+  await expect(page.locator('#professor-name')).toHaveText('Jehyeok Rew');
+  await expect(page.locator('main')).not.toContainText(category.name);
+  await page.locator('.member-access').click();
+  await expect(position).toHaveValue(category.value);
+  await expect(page.locator('#profile-preview-card .small-label')).toHaveText(category.label);
+  await page.getByRole('button',{name:'Close member area'}).click();
   await page.goto(connected+'/apply/');
   await expect(page.locator('.apply-programs h3')).toHaveText(['Master’s research','Undergraduate research']);
   await expect(page.locator('.apply-programs')).not.toContainText(category.filter);
@@ -281,65 +288,24 @@ test('imported bibliography preserves 85 entries, statuses and links with combin
   await page.screenshot({path:'test-results/publications-import-mobile.png'});
 });
 
-test('imported professor and four alumni retain their portraits without retired service links',async({page})=>{
-  await page.setViewportSize({width:1440,height:1000});
-  await page.goto(base+'/members/');
-  await expect(page.locator('#member-list .member-card')).toHaveCount(5);
-  const professor=page.locator('[data-member-group="faculty"] .member-card');
-  await expect(professor).toContainText('Jehyeok Rew');
-  await expect(professor).toContainText('Machine Learning');
-  await expect(page.locator('a[href*="researchwho.com"]')).toHaveCount(0);
-  await expect(page.locator('#member-list .member-profile-link')).toHaveCount(0);
-  for(const photo of await page.locator('#member-list .member-photo img').all()){
-    await photo.scrollIntoViewIfNeeded();
-    await expect(photo).toHaveAttribute('src',/^\/images\/members\//);
-    await expect.poll(()=>photo.evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
-  }
-  await professor.scrollIntoViewIfNeeded();
-  await page.screenshot({path:'test-results/faculty-import-desktop.png'});
-  await page.getByRole('button',{name:'Alumni',exact:true}).click();
-  await expect(page.locator('.member-group')).toHaveCount(1);
-  await expect(page.locator('#member-list .member-card h3')).toHaveText(['Kabeen Kim','Minhye Lee','Goeun Lee','Serim Park']);
-  await expect(page.getByRole('img',{name:'Profile placeholder',exact:true})).toHaveCount(1);
-  await page.locator('.member-group').scrollIntoViewIfNeeded();
-  await page.screenshot({path:'test-results/alumni-import-desktop.png'});
-  await page.setViewportSize({width:390,height:844});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
-  await page.screenshot({path:'test-results/alumni-import-mobile.png'});
-  await page.getByRole('button',{name:'Faculty',exact:true}).click();
-  await expect(professor).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
-});
-
-test('faculty, students and alumni share card and portrait sizes at every breakpoint',async({page})=>{
+test('public profile shows the professor’s local portrait and interests without fetching member data',async({page})=>{
   const state=await mockBackend(page);
-  state.profile={id:uid,full_name:'Test Researcher',program:'undergraduate',published:true,avatar_path:'test/portrait.png',
-    interests:['Computer Vision','3D vision','VLA','VLM','LLM','NLP'],public_email:'researcher@example.com',
-    linkedin_url:'https://www.linkedin.com/in/test-researcher',scholar_url:'https://scholar.google.com/citations?user=test',github_url:'https://github.com/test-researcher'};
-  await page.goto(connected+'/members/');
-  const cards=page.locator('#member-list .member-card');
-  await expect(cards).toHaveCount(6);
-  await page.evaluate(()=>document.fonts.ready);
-  for(const width of [1440,1024,768,390,360]){
-    await page.setViewportSize({width,height:1000});
-    const sizes=await cards.evaluateAll(nodes=>nodes.map(card=>{
-      const bounds=card.getBoundingClientRect(),photo=card.querySelector('.member-photo').getBoundingClientRect(),details=card.querySelector('.member-details');
-      return {width:bounds.width,height:bounds.height,photoWidth:photo.width,photoHeight:photo.height,clipped:details.scrollHeight>details.clientHeight||details.scrollWidth>details.clientWidth};
-    }));
-    for(const size of sizes){
-      for(const key of ['width','height','photoWidth','photoHeight'])expect(Math.abs(size[key]-sizes[0][key]),`${width}px: equal ${key}`).toBeLessThan(1);
-      expect(Math.abs(size.photoWidth-size.photoHeight)).toBeLessThan(1);
-      expect(size.clipped).toBe(false);
-      expect(size.height,`${width}px: compact card height`).toBeLessThanOrEqual(width<=650?300:540);
-      if(width>650)expect(size.width).toBeLessThanOrEqual(260);
-    }
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
-    if(width===1440||width===390){
-      const student=cards.filter({hasText:'Test Researcher'});
-      await student.scrollIntoViewIfNeeded();
-      await page.screenshot({path:`test-results/members-uniform-${width}.png`});
-    }
-  }
+  state.profile={id:uid,full_name:'Test Researcher',program:'undergraduate',published:true};
+  const profileRequests=[];
+  page.on('request',req=>{if(new URL(req.url()).pathname==='/rest/v1/profiles')profileRequests.push(req.url());});
+  await page.goto(connected);
+  await page.locator('.directory-card[href="/professor/"]').click();
+  await expect(page.locator('#professor-name')).toHaveText('Jehyeok Rew');
+  await expect(page.locator('#professor')).toContainText('Department of Data Science');
+  await expect(page.locator('.professor-interests li')).toHaveText(['Machine Learning','Big Data','Data Mining']);
+  await expect(page.locator('a[href*="researchwho.com"]')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/Alumni|Kabeen Kim|Test Researcher|M\.S\. Students|Undergraduate Researchers/);
+  const portrait=page.getByRole('img',{name:'Portrait of Jehyeok Rew'});
+  await expect(portrait).toHaveAttribute('src','/images/members/jehyeok-rew.webp');
+  await expect.poll(()=>portrait.evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+  await page.getByRole('link',{name:'Lab publications'}).click();
+  await expect(page).toHaveURL(connected+'/publications/');
+  expect(profileRequests).toEqual([]);
 });
 
 test('mobile member editor publishes and deletes a gallery photo and persists session',async({page})=>{

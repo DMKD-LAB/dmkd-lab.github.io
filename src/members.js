@@ -105,9 +105,9 @@ function renderEditor() {
       <div class="form-section-title"><span>03</span><h3>Stay connected</h3></div>
       ${input('LinkedIn URL','linkedin_url','https://www.linkedin.com/in/your-name','url')}${input('Google Scholar URL','scholar_url','https://scholar.google.com/citations?user=…','url')}${input('GitHub URL','github_url','https://github.com/your-name','url')}${input('Public email (optional)','public_email','Email to display on your profile','email')}
       <p class="field-hint">Only links and an email you enter here will appear below your photo.</p>
-      <label class="check-label publish-check"><input type="checkbox" name="published" ${profile.published?'checked':''}/><span>Publish my profile on the lab website<small>Your photo, interests, links, and public email will be visible to everyone.</small></span></label>
+      <label class="check-label publish-check"><input type="checkbox" name="published" ${profile.published?'checked':''}/><span>Allow public access to my profile data<small>Anyone can access the saved details. Member profiles are not listed on the Professor page.</small></span></label>
       ${feedback()}<button type="submit" class="button dark full">Save profile ${icon('check')}</button>
-    </form><aside class="profile-preview"><p class="eyebrow">PROFILE PREVIEW</p><div id="profile-preview-card"></div><p class="field-hint">A preview of how your profile appears to visitors.</p></aside></div>
+    </form><aside class="profile-preview"><p class="eyebrow">PROFILE PREVIEW</p><div id="profile-preview-card"></div><p class="field-hint">Review your profile before saving.</p></aside></div>
     <section class="gallery-editor"><div class="form-section-title"><span>04</span><h3>Share a lab moment</h3></div><p class="field-hint">Uploaded photos and captions are public. Share photos you have permission to publish.</p><form id="gallery-form" class="stack-form"><label>Photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required/></label><label>Caption & image description<input name="caption" required maxlength="240" placeholder="Describe this lab moment"/></label>${feedback()}<button type="submit" class="button outline">Publish photo ${icon('upload')}</button></form><div id="my-photos" class="my-photos"></div></section>`,true);
   dialog.querySelector('#sign-out').onclick=signOut;
   dialog.querySelector('#open-admin')?.addEventListener('click',()=>{dialog.close();hooks.navigate('/admin/');});
@@ -133,7 +133,7 @@ function renderEditor() {
   form.onsubmit=(event)=>{event.preventDefault();submitting(form,async()=>{
     const values=profileValues(form);if(!values.full_name)throw new Error('Please enter your name.');
     account.profile=await saveProfile(user.id,values,selectedPhoto,profile.avatar_path);
-    await hooks.refreshPublicData();renderEditor();hooks.toast(values.published?'Your profile is now published.':'Your profile is saved as a draft and is not listed on the website.');
+    renderEditor();hooks.toast(values.published?'Profile saved with public access.':'Profile saved with public access turned off.');
   });};
   const galleryForm=dialog.querySelector('#gallery-form');
   galleryForm.onsubmit=(event)=>{event.preventDefault();submitting(galleryForm,async()=>{

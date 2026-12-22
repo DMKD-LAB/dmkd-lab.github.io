@@ -21,8 +21,6 @@ To reproduce the import, save the two complete public HTML responses as `paper.h
 
 ## People and portraits
 
-`src/data/people.json` contains only the requested professor and alumni. Student accounts already managed through Supabase remain independent. No Auth account or membership permission was created by the import.
+`src/data/people.json` contains Professor Jehyeok Rew's profile for `/professor/`. The portrait is served from `public/images/members/`. The original alumni entries and portraits are preserved in `archive/` outside the website build. `scripts/import-member-assets.py` only processes records in `src/data/people.json`.
 
-Names, interests, source profile links, portrait URLs, and the original department strings are retained. Department names are also rendered in English for the website. No missing email, graduation year, degree, or employment information is invented. Serim Park's source image is a generic profile placeholder and is identified as such in alt text; Minhye Lee's original image is only 96 × 96 pixels and has not been upscaled.
-
-`scripts/import-member-assets.py` downloads the five known public images, preserves orientation, and exports WebP assets under `public/images/members/`. The published directory uses these local images rather than hotlinking the source host. Static imported profiles remain visible if member updates cannot be fetched. If an imported person later publishes a Supabase profile, remove their static record when replacing it to avoid duplicate entries.
+The former `/members/` and `/#members` links now open the Professor page. Public pages no longer fetch the member directory. Account profiles and their existing data access settings are managed separately in Supabase.
